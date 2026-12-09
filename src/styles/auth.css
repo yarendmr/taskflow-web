@@ -1,0 +1,257 @@
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #fff;
+}
+
+.auth-hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px 58px;
+  background: linear-gradient(
+    145deg,
+    #4734b7 0%,
+    #6955e8 55%,
+    #8c79f3 100%
+  );
+  color: white;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.auth-brand .brand-mark {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.auth-hero-content {
+  max-width: 510px;
+  padding: 50px 0;
+}
+
+.auth-kicker {
+  color: #dcd5ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.auth-hero-content h1 {
+  margin: 18px 0;
+  font-size: clamp(32px, 3.7vw, 54px);
+  line-height: 1.17;
+  letter-spacing: -1.5px;
+}
+
+.auth-hero-content p {
+  color: #eeebff;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.auth-feature-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.auth-feature-list span {
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.13);
+  font-size: 13px;
+}
+
+.auth-hero-footer {
+  margin: 0;
+  color: #ddd7ff;
+  font-size: 12px;
+}
+
+.auth-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+}
+
+.auth-form-container {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-section-label {
+  color: #6955e8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.auth-form-container h2 {
+  margin: 14px 0 8px;
+  font-size: clamp(27px, 3vw, 35px);
+  letter-spacing: -1px;
+}
+
+.auth-description {
+  color: #858ba0;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 32px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+
+.auth-field label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid #dfe2ed;
+  border-radius: 11px;
+  background: white;
+  color: #20253a;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.auth-field input:focus {
+  border-color: #6955e8;
+  box-shadow: 0 0 0 3px rgba(105, 85, 232, 0.12);
+}
+
+.auth-field input:disabled {
+  background: #f5f5f8;
+}
+
+.auth-submit {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 8px;
+  padding: 13px 18px;
+  background: #6955e8;
+  border: none;
+  border-radius: 11px;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: #5643cc;
+}
+
+.auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.auth-error {
+  padding: 13px 15px;
+  border: 1px solid #f7cccc;
+  border-radius: 10px;
+  background: #fff1f1;
+  color: #a32929;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.auth-switch {
+  margin-top: 27px;
+  color: #858ba0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: #6955e8;
+  font-weight: 800;
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.logout-link {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (max-width: 850px) {
+  .auth-hero {
+    padding: 35px;
+  }
+
+  .auth-hero-content h1 {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 700px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-hero {
+    min-height: auto;
+    padding: 23px 22px;
+  }
+
+  .auth-brand {
+    font-size: 21px;
+  }
+
+  .auth-hero-content,
+  .auth-hero-footer {
+    display: none;
+  }
+
+  .auth-form-panel {
+    align-items: flex-start;
+    padding: 42px 22px 70px;
+  }
+
+  .auth-form-container {
+    max-width: 480px;
+  }
+
+  .auth-description {
+    margin-bottom: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-field input,
+  .auth-submit {
+    transition: none;
+  }
+}

@@ -1,0 +1,71 @@
+
+.dashboard-refresh {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #dcd6ff;
+  border-radius: 11px;
+  background: #f0edff;
+  color: #6955e8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dashboard-refresh:hover:not(:disabled) {
+  background: #e6e0ff;
+}
+
+.dashboard-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-refresh:focus-visible {
+  outline: 3px solid #a99af3;
+  outline-offset: 2px;
+}
+
+.dashboard-message,
+.dashboard-error {
+  padding: 25px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #eceef5;
+  line-height: 1.7;
+}
+
+.dashboard-message {
+  color: #777d91;
+}
+
+.dashboard-error {
+  border-color: #f0c9c9;
+  background: #fff7f7;
+  color: #9c2e2e;
+}
+
+.dashboard-error p {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-error .dashboard-refresh {
+  margin-top: 10px;
+}
+
+.dashboard-empty {
+  margin: 15px 0 0;
+  color: #858ba0;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.welcome-card h2 {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .dashboard-refresh {
+    width: 100%;
+  }
+}
