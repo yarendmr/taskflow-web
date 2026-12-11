@@ -1,24 +1,47 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router";
 
 import AppLayout from "./components/layout/AppLayout";
 
+import AuthPage from "./pages/AuthPage";
 import DashboardPage from "./pages/DashboardPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import TasksPage from "./pages/TasksPage";
 import ProfilePage from "./pages/ProfilePage";
-import AuthPage from "./pages/AuthPage";
 
 import { ACCESS_TOKEN_KEY } from "./services/auth";
+import { AUTH_EXPIRED_EVENT } from "./services/api";
 
 function App() {
   const [token, setToken] = useState<string | null>(() =>
     sessionStorage.getItem(ACCESS_TOKEN_KEY),
   );
 
+  useEffect(() => {
+    function handleSessionExpired() {
+      setToken(null);
+    }
+
+    window.addEventListener(
+      AUTH_EXPIRED_EVENT,
+      handleSessionExpired,
+    );
+
+    return () => {
+      window.removeEventListener(
+        AUTH_EXPIRED_EVENT,
+        handleSessionExpired,
+      );
+    };
+  }, []);
+
   function handleAuthenticated(accessToken: string) {
-    sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+    sessionStorage.setItem(
+      ACCESS_TOKEN_KEY,
+      accessToken,
+    );
+
     setToken(accessToken);
   }
 

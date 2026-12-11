@@ -1,5 +1,6 @@
 
 import { apiRequest } from "./api";
+import { mapWithConcurrency } from "./request-pool";
 
 import type {
   ProjectRecord,
@@ -18,36 +19,37 @@ export type TaskUpdateInput = TaskCreateInput & {
   status: TaskStatus;
 };
 
-// Backend her projenin görevlerini ayrı endpoint'te sunar.
-// Bu fonksiyon bütün projelerin görevlerini birleştirir.
+const PAGE_SIZE = 100;
+const PROJECT_CONCURRENCY = 4;
+
 export async function listAllTasks(
   projects: ProjectRecord[],
   signal?: AbortSignal,
 ): Promise<TaskRecord[]> {
-  const results = await Promise.all(
-    projects.map(async (project) => {
+  const results = await mapWithConcurrency(
+    projects,
+    PROJECT_CONCURRENCY,
+    async (project) => {
       const tasks: TaskRecord[] = [];
-      const pageSize = 100;
 
       while (true) {
         const page = await apiRequest<TaskRecord[]>(
-          `/projects/${project.id}/tasks?offset=${tasks.length}&limit=${pageSize}&sort_by=created_at&sort_order=desc`,
+          `/projects/${project.id}/tasks?offset=${tasks.length}&limit=${PAGE_SIZE}&sort_by=created_at&sort_order=desc`,
           { signal },
         );
 
         tasks.push(...page);
 
-        if (page.length < pageSize) {
+        if (page.length < PAGE_SIZE) {
           return tasks;
         }
       }
-    }),
+    },
   );
 
   return results.flat();
 }
 
-// Yeni görev oluşturur.
 export function createTask(
   projectId: number,
   input: TaskCreateInput,
@@ -64,7 +66,6 @@ export function createTask(
   );
 }
 
-// Görevin alanlarını günceller.
 export function updateTask(
   projectId: number,
   taskId: number,
@@ -82,7 +83,6 @@ export function updateTask(
   );
 }
 
-// Görevi kalıcı olarak siler.
 export function deleteTask(
   projectId: number,
   taskId: number,

@@ -1,5 +1,6 @@
 
 import { apiRequest } from "./api";
+import { mapWithConcurrency } from "./request-pool";
 
 export type UserProfile = {
   id: number;
@@ -66,21 +67,23 @@ export type DashboardData = {
   completedTasks: number;
 };
 
+const PAGE_SIZE = 100;
+const PROJECT_CONCURRENCY = 4;
+
 async function getAllProjects(
   signal: AbortSignal,
 ): Promise<ProjectRecord[]> {
   const allProjects: ProjectRecord[] = [];
-  const pageSize = 100;
 
   while (true) {
     const page = await apiRequest<ProjectRecord[]>(
-      `/projects?offset=${allProjects.length}&limit=${pageSize}`,
+      `/projects?offset=${allProjects.length}&limit=${PAGE_SIZE}`,
       { signal },
     );
 
     allProjects.push(...page);
 
-    if (page.length < pageSize) {
+    if (page.length < PAGE_SIZE) {
       return allProjects;
     }
   }
@@ -94,8 +97,10 @@ export async function fetchDashboardData(
     getAllProjects(signal),
   ]);
 
-  const results = await Promise.all(
-    projects.map(async (project) => {
+  const results = await mapWithConcurrency(
+    projects,
+    PROJECT_CONCURRENCY,
+    async (project) => {
       const [stats, tasks] = await Promise.all([
         apiRequest<TaskStats>(
           `/projects/${project.id}/tasks/stats`,
@@ -113,7 +118,7 @@ export async function fetchDashboardData(
         stats,
         tasks,
       };
-    }),
+    },
   );
 
   const recentTasks: RecentTask[] = results

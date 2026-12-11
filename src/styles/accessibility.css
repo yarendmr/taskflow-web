@@ -1,0 +1,93 @@
+
+/*
+ * TaskFlow Web
+ * Accessibility improvements
+ */
+
+/* Keyboard focus indicators */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #4632bd;
+  outline-offset: 3px;
+}
+
+/*
+ * Readable secondary text
+ * Target contrast: WCAG AA, at least 4.5:1
+ */
+
+.auth-description,
+.auth-switch,
+.sidebar-footer,
+.sidebar-footer p,
+.sidebar .version-label,
+.page-header > div > p,
+.panel-heading p,
+.projects-page .project-overview-card span,
+.projects-page .project-section-heading p,
+.projects-page .project-card-description,
+.projects-page .project-card-id,
+.projects-page .project-card-footer small,
+.projects-page .project-empty {
+  color: #4b5563 !important;
+}
+
+/* Purple text on light backgrounds */
+
+.sidebar .nav-link.active,
+.sidebar .nav-link:hover,
+.sidebar .mobile-logout,
+.projects-page .project-btn-light {
+  color: #4632bd !important;
+}
+
+/* Page section labels */
+
+.eyebrow {
+  color: #4632bd !important;
+}
+
+/* Project status labels */
+
+.projects-page .project-status--active {
+  color: #166534 !important;
+}
+
+.projects-page .project-status--completed {
+  color: #1d4e90 !important;
+}
+
+.projects-page .project-status--archived {
+  color: #4b5563 !important;
+}
+
+/* Prevent long text from breaking narrow layouts */
+
+main,
+section,
+article {
+  min-width: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  overflow-wrap: break-word;
+}
+
+/* Respect reduced motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

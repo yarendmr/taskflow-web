@@ -3,6 +3,35 @@ import { ACCESS_TOKEN_KEY } from "./auth";
 
 const API_PREFIX = "/api/v1";
 
+export const AUTH_EXPIRED_EVENT = "taskflow:auth-expired";
+
+function invalidateSession() {
+  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+
+  window.dispatchEvent(
+    new Event(AUTH_EXPIRED_EVENT),
+  );
+}
+
+function getValidationMessages(detail: unknown): string[] {
+  if (!Array.isArray(detail)) {
+    return [];
+  }
+
+  return detail.flatMap((item: unknown) => {
+    if (
+      item !== null &&
+      typeof item === "object" &&
+      "msg" in item &&
+      typeof item.msg === "string"
+    ) {
+      return [item.msg];
+    }
+
+    return [];
+  });
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -10,9 +39,11 @@ export async function apiRequest<T>(
   const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
 
   if (!token) {
-    window.location.replace("/login");
+    invalidateSession();
 
-    throw new Error("Oturum bulunamadı.");
+    throw new Error(
+      "Oturum bulunamadı. Yeniden giriş yapmalısın.",
+    );
   }
 
   const headers = new Headers(options.headers);
@@ -41,9 +72,12 @@ export async function apiRequest<T>(
   }
 
   if (response.status === 401) {
-    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-
-    window.location.replace("/login");
+    // Eski oturumun yanıtı yeni oturumu kapatmasın.
+    if (
+      sessionStorage.getItem(ACCESS_TOKEN_KEY) === token
+    ) {
+      invalidateSession();
+    }
 
     throw new Error(
       "Oturum süresi doldu. Yeniden giriş yapmalısın.",
@@ -56,12 +90,21 @@ export async function apiRequest<T>(
       .catch(() => null);
 
     if (
-      payload &&
+      payload !== null &&
       typeof payload === "object" &&
-      "detail" in payload &&
-      typeof payload.detail === "string"
+      "detail" in payload
     ) {
-      throw new Error(payload.detail);
+      const detail = payload.detail;
+
+      if (typeof detail === "string") {
+        throw new Error(detail);
+      }
+
+      const messages = getValidationMessages(detail);
+
+      if (messages.length > 0) {
+        throw new Error(messages.join(", "));
+      }
     }
 
     throw new Error(

@@ -1,18 +1,18 @@
 
 # TaskFlow Web
 
-A responsive, full-stack project and task management frontend built with React, TypeScript, and Vite.
+A responsive project and task management application built with React, TypeScript, and Vite, integrated with a FastAPI and PostgreSQL backend.
 
-TaskFlow Web provides a modern interface for managing projects, organizing tasks, tracking progress, and maintaining user profiles. It connects to the TaskFlow API, a FastAPI backend powered by PostgreSQL.
+TaskFlow Web allows authenticated users to manage projects, organize tasks, track progress, and update their profiles through a modern, responsive interface.
 
 ## Overview
 
-TaskFlow is a full-stack project and task management application consisting of two independent repositories:
+TaskFlow is a full-stack application developed across two repositories:
 
-- **TaskFlow Web:** React-based frontend application.
-- **TaskFlow API:** FastAPI-based backend application.
+- **TaskFlow Web:** React and TypeScript frontend.
+- **TaskFlow API:** Python and FastAPI backend with PostgreSQL persistence.
 
-The frontend communicates with the backend through REST API endpoints. User authentication is handled using JSON Web Tokens (JWT).
+The frontend communicates with the backend through REST API endpoints. Authentication uses JSON Web Tokens (JWT), while authorization and data access control are enforced by the backend.
 
 ### Repositories
 
@@ -27,25 +27,32 @@ The frontend communicates with the backend through REST API endpoints. User auth
 | Language | TypeScript |
 | Build Tool | Vite 8 |
 | Routing | React Router |
-| Styling | CSS3, responsive layouts |
-| HTTP Communication | Fetch API |
+| Styling | CSS3 and responsive layouts |
+| HTTP Client | Fetch API |
 | Authentication | JWT |
-| Code Quality | ESLint |
+| Unit and Component Testing | Vitest, React Testing Library |
+| Browser Testing | Playwright, Chromium |
+| Accessibility Testing | axe-core, Playwright |
+| Code Quality | ESLint, TypeScript |
+| CI | GitHub Actions |
 | Backend | Python, FastAPI |
 | Database | PostgreSQL |
 | Backend Infrastructure | Docker Compose |
 
-## Implemented Features
+## Features
 
-### Authentication
+### Authentication and Session Management
 
 - User registration
 - Login with email and password
-- JWT-based authenticated API requests
+- JWT-based API authentication
 - Protected frontend routes
 - Logout functionality
-- Authentication error handling
-- Responsive login and registration screens
+- Session expiration handling
+- Automatic session invalidation on HTTP 401 responses
+- Protection against stale API responses invalidating a newer session
+- Authentication and API error handling
+- Responsive authentication screens
 
 ### Dashboard
 
@@ -53,17 +60,17 @@ The frontend communicates with the backend through REST API endpoints. User auth
 - Total project count
 - Total task count
 - Completed task count
-- Project completion percentages
-- Recently created tasks
+- Project completion statistics
+- Recent tasks
 - Data refresh functionality
 - Loading, error, and empty states
 
-Dashboard statistics are retrieved from the backend rather than generated from mock data.
+Dashboard information is retrieved from the backend rather than generated from mock data.
 
 ### Project Management
 
 - Create projects
-- View all owned projects
+- View owned projects
 - Update project names and descriptions
 - Change project status
 - Delete projects with confirmation
@@ -81,8 +88,8 @@ Supported project statuses:
 
 - Create tasks within projects
 - View tasks across owned projects
-- Edit task information
-- Set task priority
+- Edit task details
+- Assign task priorities
 - Set task deadlines
 - Change task status
 - Mark tasks as completed
@@ -106,40 +113,88 @@ Supported priorities:
 ### User Profile
 
 - View account information
-- View user role and account status
+- View email address and user role
+- View account status
 - Update full name
 - View account creation date
 
-### Responsive Design
+### Responsive Design and Accessibility
 
-The interface is designed for:
+The application supports desktop, tablet, and smartphone layouts.
 
-- Desktop computers
-- Tablets
-- Smartphones
+Accessibility improvements include:
 
-Responsive features include adaptive navigation, flexible layouts, mobile-friendly forms, responsive cards, and accessible interactive controls.
+- Semantic HTML structure
+- Turkish document language declaration
+- Visible keyboard focus indicators
+- Improved text and control contrast
+- Reduced-motion preference support
+- Keyboard navigation testing
+- Automated accessibility checks using axe-core
+
+Automated accessibility checks cover selected application screens. They do not represent a complete accessibility certification.
+
+### API Reliability and Performance
+
+- Centralized authenticated API requests
+- Consistent API error handling
+- FastAPI validation error message extraction
+- Preservation of underlying network error causes
+- HTTP 204 response handling
+- AbortSignal support for cancellable requests
+- Paginated data retrieval
+- Concurrency-limited project data loading
+- Concurrency-limited task retrieval across projects
+
+Project-level loading is limited to four concurrent project operations to reduce uncontrolled parallel API traffic.
+
+## Application Architecture
+
+```text
+Browser
+   |
+   v
+TaskFlow Web
+React + TypeScript + Vite
+   |
+   | REST API /api/v1/
+   | JWT Authorization
+   v
+TaskFlow API
+FastAPI + Python
+   |
+   v
+PostgreSQL
+```
+
+The frontend and backend are developed independently and maintained in separate GitHub repositories.
+
+During local development, Vite forwards API requests to the FastAPI backend.
+
+For production, an appropriate reverse proxy or hosting rewrite configuration is required.
 
 ## Project Structure
 
 ```text
 taskflow-web/
+├── .github/
+│   └── workflows/
+│       └── frontend-ci.yml
+├── docs/
+│   └── deployment.md
+├── e2e/
+│   ├── accessibility.pw.ts
+│   ├── mock-api.ts
+│   ├── responsive.mobile.pw.ts
+│   └── workflows.pw.ts
 ├── public/
 ├── src/
-│   ├── app/
-│   ├── assets/
 │   ├── components/
 │   │   ├── layout/
-│   │   │   ├── AppLayout.tsx
-│   │   │   └── Sidebar.tsx
 │   │   └── ui/
-│   │       └── StatCard.tsx
 │   ├── features/
-│   │   ├── auth/
 │   │   ├── projects/
-│   │   │   └── ProjectList.tsx
 │   │   └── tasks/
-│   │       └── TaskList.tsx
 │   ├── pages/
 │   │   ├── AuthPage.tsx
 │   │   ├── DashboardPage.tsx
@@ -152,38 +207,46 @@ taskflow-web/
 │   │   ├── dashboard.ts
 │   │   ├── projects.ts
 │   │   ├── tasks.ts
-│   │   └── profile.ts
+│   │   ├── profile.ts
+│   │   └── request-pool.ts
 │   ├── styles/
+│   │   ├── accessibility.css
 │   │   ├── auth.css
 │   │   ├── dashboard.css
 │   │   ├── projects.css
 │   │   ├── tasks.css
 │   │   ├── profile.css
 │   │   └── sidebar.css
+│   ├── test/
+│   │   └── setup.ts
 │   ├── App.tsx
 │   ├── index.css
 │   └── main.tsx
 ├── index.html
 ├── package.json
 ├── package-lock.json
+├── playwright.config.ts
+├── vitest.config.ts
 ├── vite.config.ts
 └── README.md
 ```
+
+Additional unit and component tests are located alongside the source files they test.
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure the following tools are installed:
+Install:
 
-- Node.js
+- Node.js 24
 - npm
 - Git
-- Docker Desktop (for running the backend with Docker)
+- Docker Desktop, if required for the backend infrastructure
 
-The TaskFlow API must be running for authentication, project management, and task management to work.
+The frontend can start independently, but real authentication, project management, and task management require a running TaskFlow API.
 
-### 1. Clone the Repository
+### 1. Clone the Frontend
 
 ```bash
 git clone https://github.com/yarendmr/taskflow-web.git
@@ -193,16 +256,18 @@ cd taskflow-web
 ### 2. Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
-On Windows PowerShell, you can use:
+On Windows PowerShell:
 
 ```powershell
-npm.cmd install
+npm.cmd ci
 ```
 
-### 3. Start the Backend
+Using `npm ci` ensures dependencies are installed according to the committed package lockfile.
+
+### 3. Configure and Start the Backend
 
 Clone the backend repository separately:
 
@@ -210,15 +275,15 @@ Clone the backend repository separately:
 git clone https://github.com/yarendmr/taskflow-api.git
 ```
 
-Follow the setup instructions in the backend repository, including its environment configuration.
+Follow the backend repository's README to configure:
 
-After configuring the backend, start it from the TaskFlow API directory:
+- Environment variables
+- PostgreSQL
+- Docker infrastructure
+- Database migrations
+- FastAPI application startup
 
-```bash
-docker compose up -d
-```
-
-The backend is expected to be accessible at:
+The local frontend configuration expects the backend at:
 
 ```text
 http://127.0.0.1:8001
@@ -242,7 +307,7 @@ On Windows PowerShell:
 npm.cmd run dev
 ```
 
-Open the local URL displayed by Vite, normally:
+Open the URL displayed by Vite, normally:
 
 ```text
 http://localhost:5173
@@ -250,47 +315,61 @@ http://localhost:5173
 
 ## API Integration
 
-The frontend uses the Fetch API to communicate with TaskFlow API.
+The application uses a centralized API client implemented in:
 
-During local development, Vite forwards requests beginning with `/api` to:
+```text
+src/services/api.ts
+```
+
+The frontend communicates through the `/api/v1` prefix.
+
+During local development, Vite proxies API requests to:
 
 ```text
 http://127.0.0.1:8001
 ```
 
-The proxy is configured in `vite.config.ts`.
+The development proxy is configured in `vite.config.ts`.
 
 ### Main API Endpoints
 
-| Method | Endpoint | Purpose |
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/v1/auth/register` | User registration |
-| POST | `/api/v1/auth/login` | User login |
-| GET | `/api/v1/users/me` | Get current user |
-| PATCH | `/api/v1/users/me` | Update current user |
+| POST | `/api/v1/auth/register` | Register a user |
+| POST | `/api/v1/auth/login` | Log in |
+| GET | `/api/v1/users/me` | Retrieve profile |
+| PATCH | `/api/v1/users/me` | Update profile |
 | GET | `/api/v1/projects` | List projects |
 | POST | `/api/v1/projects` | Create project |
 | PATCH | `/api/v1/projects/{id}` | Update project |
 | DELETE | `/api/v1/projects/{id}` | Delete project |
-| GET | `/api/v1/projects/{id}/tasks` | List project tasks |
+| GET | `/api/v1/projects/{id}/tasks` | List tasks |
 | POST | `/api/v1/projects/{id}/tasks` | Create task |
 | PATCH | `/api/v1/projects/{id}/tasks/{task_id}` | Update task |
 | DELETE | `/api/v1/projects/{id}/tasks/{task_id}` | Delete task |
 | GET | `/api/v1/projects/{id}/tasks/stats` | Task statistics |
 
-## Authentication Flow
+## Authentication and Security
 
-1. The user registers or logs in.
-2. The frontend sends credentials to the backend.
+Authentication flow:
+
+1. The user registers or signs in.
+2. Credentials are sent to TaskFlow API.
 3. The backend validates the credentials.
 4. A JWT access token is returned after successful login.
-5. The frontend includes the token in authenticated API requests.
-6. Protected pages require a local authenticated session.
-7. The backend independently validates access tokens and permissions.
+5. Authenticated API requests include the token.
+6. The backend validates the token and permissions.
+7. The frontend clears the active session when authorization expires.
 
-The current frontend stores the access token in `sessionStorage`.
+The current frontend stores its access token in `sessionStorage`.
 
-**Security note:** Browser-accessible token storage has XSS-related risks. This approach is used in the current development version and should be reviewed before a production deployment. Client-side route protection does not replace backend authorization.
+This approach has known XSS-related risks because browser JavaScript can access the token.
+
+Frontend route protection is a user interface mechanism and does not replace backend authorization.
+
+Before public deployment, token storage, session lifetime, content security policies, and related security controls must be reviewed.
+
+Backend secrets, database credentials, and JWT signing keys must never be placed in frontend source code or committed to GitHub.
 
 ## Available Routes
 
@@ -302,6 +381,99 @@ The current frontend stores the access token in `sessionStorage`.
 | `/projects` | Project management |
 | `/tasks` | Task management |
 | `/profile` | User profile |
+
+## Automated Testing
+
+TaskFlow Web includes automated unit, component, service, integration-style, and browser tests.
+
+### Test Frameworks
+
+- Vitest
+- React Testing Library
+- jsdom
+- Playwright
+- axe-core
+
+### Unit and Component Tests
+
+Run:
+
+```bash
+npm run test
+```
+
+Current verified result:
+
+```text
+Test Files  8 passed (8)
+Tests       32 passed (32)
+```
+
+Coverage includes:
+
+- Registration and login requests
+- API authentication headers
+- Error responses
+- Session expiration behavior
+- Protected frontend routes
+- Logout behavior
+- Dashboard UI components
+- Project and task list components
+- Project CRUD API requests
+- Task CRUD API requests
+- Concurrency limiting
+- Session reliability scenarios
+
+### End-to-End Browser Tests
+
+Install Chromium for Playwright:
+
+```bash
+npx playwright install chromium
+```
+
+Run browser tests:
+
+```bash
+npm run test:e2e
+```
+
+Current verified result:
+
+```text
+8 passed
+```
+
+Browser test scenarios cover:
+
+- Login and dashboard navigation
+- Project creation, updating, and deletion
+- Task creation, completion, and deletion
+- Smartphone layouts
+- Tablet layouts
+- Accessibility checks on selected screens
+- Keyboard-based form interaction
+
+The browser tests currently use mocked backend responses.
+
+They exercise real browser interactions but do not replace integration tests against a running FastAPI and PostgreSQL environment.
+
+### Test Status
+
+Latest local quality checks:
+
+| Check | Result |
+|---|---|
+| Vitest | 32 passed |
+| Playwright | 8 passed |
+| ESLint | Passed |
+| TypeScript | Passed |
+| Vite production build | Passed |
+| Production dependency audit | 0 vulnerabilities reported |
+
+**Total: 40 passing automated tests.**
+
+These results describe the latest verified local checks, not a claim of complete test coverage.
 
 ## Code Quality
 
@@ -317,56 +489,115 @@ Create a production build:
 npm run build
 ```
 
-Preview the production build locally:
+Preview the generated production build:
 
 ```bash
 npm run preview
 ```
 
-The build command runs TypeScript checks before generating production assets.
+Check production dependencies for known high-severity vulnerabilities:
 
-## Testing Status
+```bash
+npm audit --omit=dev --audit-level=high
+```
 
-The application has been manually checked for:
+The audit covers production dependencies only, not development dependencies or the backend environment.
 
-- Registration and login
-- Protected navigation
-- Project creation, editing, and deletion
-- Task creation, editing, and deletion
-- Task filtering and status updates
-- User profile updates
-- Responsive desktop, tablet, and mobile layouts
+## Continuous Integration
 
-Automated frontend testing has not yet been implemented.
+The project includes a GitHub Actions workflow:
 
-Vitest, React Testing Library, and further integration testing are planned.
+```text
+.github/workflows/frontend-ci.yml
+```
 
-## Future Improvements
+The workflow is configured to run on:
 
-- Automated unit and component tests
-- End-to-end testing
-- Improved authentication session handling
-- Centralized API error handling
-- More advanced loading and feedback states
-- Dashboard performance improvements
-- Accessibility improvements
-- Production deployment configuration
-- Live deployment
+- Pushes to `main`
+- Pull requests targeting `main`
+- Manual workflow dispatch
+
+CI includes two jobs.
+
+### Code Quality
+
+- Install dependencies with `npm ci`
+- Run Vitest
+- Run ESLint
+- Build the frontend
+- Audit production dependencies
+
+### Browser Tests
+
+- Install Playwright Chromium
+- Run automated browser tests
+- Upload test failure artifacts when needed
+
+The workflow configuration has been added locally. Its successful execution on GitHub Actions must be verified after pushing it to GitHub.
+
+## Deployment
+
+TaskFlow Web generates production-ready static assets with:
+
+```bash
+npm run build
+```
+
+The output directory is:
+
+```text
+dist/
+```
+
+A production hosting environment must provide:
+
+- HTTPS
+- Static asset hosting
+- SPA routing fallback
+- Appropriate `/api` reverse proxy routing
+- Access to the deployed TaskFlow API
+- Secure backend configuration
+
+The Vite development proxy is not a production reverse proxy.
+
+A detailed preparation guide is available in:
+
+[Deployment Guide](docs/deployment.md)
+
+### Deployment Status
+
+- Frontend development: Core features implemented
+- Backend integration: Implemented locally
+- Automated tests: Implemented and passing locally
+- GitHub Actions: Configured; remote execution pending
+- Production hosting: Not yet configured
+- Public deployment: Not yet completed
+
+## Remaining Work
+
+- Verify GitHub Actions execution
+- Review production security configuration
+- Select hosting infrastructure
+- Deploy the frontend and backend
+- Configure production HTTPS and API routing
+- Run acceptance tests against the deployed backend
+- Review logging, backups, and operational monitoring
+- Complete final deployment documentation
 
 ## Development Status
 
 TaskFlow Web is under active development.
 
-Core authentication, dashboard, project management, task management, and profile features have been implemented and connected to the TaskFlow API.
+Core features, REST API integration, automated tests, session improvements, responsive layouts, accessibility checks, and CI configuration have been implemented.
 
-Further testing, security hardening, performance improvements, and deployment preparation are planned.
+The next milestone is public deployment and production-environment verification.
 
 ## Related Project
 
-**TaskFlow API**
+### TaskFlow API
 
 Backend repository:
 
 https://github.com/yarendmr/taskflow-api
 
-The backend provides authentication, authorization, PostgreSQL persistence, business logic, project and task management, and REST API endpoints.
+The backend provides authentication, authorization, PostgreSQL persistence, project and task management, business logic, and REST API endpoints.
