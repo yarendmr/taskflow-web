@@ -1,7 +1,7 @@
 
 import { ACCESS_TOKEN_KEY } from "./auth";
 
-const API_PREFIX = "/api/v1";
+const API_PREFIX = `${import.meta.env.VITE_API_ORIGIN ?? ""}/api/v1`;
 
 export const AUTH_EXPIRED_EVENT = "taskflow:auth-expired";
 
