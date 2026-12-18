@@ -1,5 +1,5 @@
 
-const API_BASE = "/api/v1/auth";
+const API_BASE = `${import.meta.env.VITE_API_ORIGIN ?? ""}/api/v1/auth`;
 
 export const ACCESS_TOKEN_KEY = "taskflow_access_token";
 
